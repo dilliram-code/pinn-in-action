@@ -409,14 +409,15 @@
 
     // Horizontal gridlines + u labels.
     ctx.save();
+    const tc = canvasColors();
     ctx.font = "11px ui-monospace, Menlo, monospace";
-    ctx.fillStyle = "#5c647a";
+    ctx.fillStyle = tc.text;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     for (let i = 0; i <= 4; i++) {
       const v = lo + ((hi - lo) * i) / 4;
       const py = Y(v);
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.strokeStyle = tc.grid;
       ctx.beginPath();
       ctx.moveTo(m.l, py);
       ctx.lineTo(m.l + pw, py);
