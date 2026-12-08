@@ -190,7 +190,8 @@
 
   function drawEmpty(ctx, w, h, msg) {
     ctx.save();
-    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillStyle = canvasColors().text;
+    ctx.globalAlpha = 0.75;
     ctx.font = "13px ui-sans-serif, system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -199,7 +200,7 @@
   }
 
   function drawFrame(ctx, m, pw, ph) {
-    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.strokeStyle = canvasColors().frame;
     ctx.lineWidth = 1;
     ctx.strokeRect(m.l + 0.5, m.t + 0.5, pw - 1, ph - 1);
   }
