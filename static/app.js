@@ -565,6 +565,7 @@
         body: JSON.stringify(payload),
       });
       jobId = res.job_id;
+      els.trainBtn.disabled = false;
       els.trainLabel.textContent = "Restart training";
       els.stopBtn.disabled = false;
       els.hint.textContent = "Training live — the field, loss curves and metrics update in real time.";
