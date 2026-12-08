@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#06080f" />
+    <meta
+      name="description"
+      content="A physics-informed neural network learning the 1D heat equation, visualised live."
+    />
+    <title>PINN in Action — Heat Equation</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="grid-lines"></div>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">∂</span>
+        <span class="brand-text">PINN<span class="accent">·</span>in&nbsp;Action</span>
+      </a>
+      <div class="topbar-right">
+        <span class="chip" id="deviceChip">PyTorch · CPU</span>
+        <span class="status" id="statusPill" data-state="idle">
+          <span class="status-dot"></span>
+          <span id="statusText">Idle</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <p class="eyebrow"><span class="spark"></span> Physics-Informed Neural Network</p>
+        <h1>Watch a neural network<br /><span class="gradient-text">discover a PDE</span>.</h1>
+        <p class="lede">
+          No mesh, no labels. The network learns the heat equation
+          <span class="inline-eq">u<sub>t</sub> = α u<sub>xx</sub></span>
+          directly from the physics residual — then we compare it with the exact
+          solution in real time.
+        </p>
+      </section>
+
+      <section class="dashboard">
+        <!-- Controls -->
+        <aside class="panel controls" aria-label="Training controls">
+          <div class="panel-heading">
+            <h2>Configuration</h2>
+            <span class="muted">hyperparameters</span>
+          </div>
+
+          <label class="field">
+            <span class="field-label">Thermal diffusivity α <b id="alphaOut">0.10</b></span>
+            <input id="alpha" type="range" min="0.02" max="0.5" step="0.01" value="0.1" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Training epochs <b id="epochsOut">3,000</b></span>
+            <input id="epochs" type="range" min="500" max="10000" step="500" value="3000" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Learning rate <b id="lrOut">0.0010</b></span>
+            <input id="lr" type="range" min="-4" max="-1" step="0.1" value="-3" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Network width <b id="widthOut">64</b></span>
+            <input id="width" type="range" min="16" max="128" step="16" value="64" />
+          </label>
+
+          <div class="btn-row">
+            <button id="trainBtn" class="btn btn-primary">
+              <span class="btn-glow"></span>
+              <span id="trainLabel">Start training</span>
+            </button>
+            <button id="stopBtn" class="btn btn-ghost" disabled>Stop</button>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-meta">
+              <span id="epochLabel">Epoch 0 / 0</span>
+              <span id="timeLabel">0.0 s</span>
+            </div>
+            <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+
+          <p class="hint" id="hint">
+            Training starts automatically. Tune the parameters and restart anytime.
+          </p>
+        </aside>
+
+        <!-- Heatmap -->
+        <section class="panel viz" aria-label="Solution field">
+          <div class="panel-heading">
+            <h2>Solution field <span class="muted">u(x,t)</span></h2>
+            <div class="colorbar" aria-hidden="true">
+              <span>0</span><span class="colorbar-track" id="colorbarTrack"></span><span>1</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="heatmap" aria-label="Heatmap of the predicted solution"></canvas>
+            <div class="tooltip" id="heatTooltip" hidden></div>
+          </div>
+          <div class="axis-note"><span>x →</span><span>t ↑</span></div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span class="metric-label">Total loss</span>
+              <span class="metric-value" id="mTotal">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">PDE residual</span>
+              <span class="metric-value" id="mPde">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Relative L2</span>
+              <span class="metric-value" id="mL2">—</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Max |error|</span>
+              <span class="metric-value" id="mMax">—</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loss chart -->
+        <section class="panel chart-panel loss" aria-label="Loss convergence">
+          <div class="panel-heading">
+            <h2>Loss convergence</h2>
+            <div class="legend" id="lossLegend"></div>
+          </div>
+          <div class="canvas-wrap"><canvas id="lossChart"></canvas></div>
+        </section>
+
+        <!-- Slice -->
+        <section class="panel chart-panel slice" aria-label="Slice comparison">
+          <div class="panel-heading">
+            <h2>Slice at <span class="accent" id="sliceT">t = 0.50</span></h2>
+            <input
+              id="sliceSlider"
+              class="mini-range"
+              type="range"
+              min="0"
+              max="79"
+              step="1"
+              value="40"
+              aria-label="Choose time slice"
+            />
+          </div>
+          <div class="canvas-wrap"><canvas id="sliceChart"></canvas></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>PINN in Action</span>
+      <span class="muted">PyTorch · FastAPI · vanilla canvas</span>
+    </footer>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
