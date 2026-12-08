@@ -38,6 +38,8 @@ automatic differentiation.
   - tunable α, epochs, learning rate and network width.
 - **Responsive layout** — two-column desktop grid that collapses to a single column on
   tablet/mobile, with high-DPI canvas rendering.
+- **Light & dark themes** — a toggle in the header, persisted to `localStorage` and
+  initialised from your OS preference. The canvas charts recolor too, not just the CSS.
 - **Zero frontend build step** — plain HTML/CSS/JS, no npm install required.
 
 ## Quick start
