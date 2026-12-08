@@ -778,6 +778,7 @@
     els.colorbarTrack.style.background = `linear-gradient(90deg, ${stops})`;
     els.deviceChip.textContent = "PyTorch · CPU";
 
+    initTheme();
     bindControls();
     drawHeatmap();
     drawLoss([]);
