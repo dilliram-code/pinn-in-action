@@ -40,6 +40,7 @@
     statusPill: $("statusPill"),
     statusText: $("statusText"),
     deviceChip: $("deviceChip"),
+    themeToggle: $("themeToggle"),
     alpha: $("alpha"),
     alphaOut: $("alphaOut"),
     epochs: $("epochs"),
