@@ -84,7 +84,7 @@ class Job:
         optimizer = torch.optim.Adam(model.parameters(), lr=lr)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
 
-        record_every = max(1, epochs // 400)
+        record_every = max(1, epochs // 300)
         history: list[dict] = []
         t0 = time.time()
 
