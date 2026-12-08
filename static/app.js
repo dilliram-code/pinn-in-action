@@ -245,10 +245,11 @@
     ctx.drawImage(off, m.l, m.t, pw, ph);
 
     // Axes
+    const tc = canvasColors();
     ctx.save();
     ctx.font = "11px ui-monospace, Menlo, monospace";
-    ctx.fillStyle = "#5c647a";
-    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.fillStyle = tc.text;
+    ctx.strokeStyle = tc.frame;
     const ticks = [0, 0.25, 0.5, 0.75, 1];
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
