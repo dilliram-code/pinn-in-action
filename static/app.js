@@ -324,13 +324,14 @@
 
     // Horizontal gridlines + y labels (powers of ten).
     ctx.save();
+    const tc = canvasColors();
     ctx.font = "11px ui-monospace, Menlo, monospace";
-    ctx.fillStyle = "#5c647a";
+    ctx.fillStyle = tc.text;
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
     for (let n = Math.ceil(ymin); n <= Math.floor(ymax); n++) {
       const py = Y(Math.pow(10, n));
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.strokeStyle = tc.grid;
       ctx.beginPath();
       ctx.moveTo(m.l, py);
       ctx.lineTo(m.l + pw, py);
