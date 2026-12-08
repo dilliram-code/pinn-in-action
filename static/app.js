@@ -482,7 +482,7 @@
     const legendW = 128;
     const lx = m.l + pw - legendW - 6;
     const ly = m.t + 4;
-    ctx.fillStyle = "rgba(8,11,20,0.72)";
+    ctx.fillStyle = tc.legendBg;
     ctx.fillRect(lx - 6, ly - 4, legendW + 12, 20);
     ctx.font = "11px ui-monospace, Menlo, monospace";
     ctx.textBaseline = "middle";
@@ -494,7 +494,7 @@
     ctx.moveTo(lx, ly + 5);
     ctx.lineTo(lx + 16, ly + 5);
     ctx.stroke();
-    ctx.fillStyle = "#8a93a8";
+    ctx.fillStyle = tc.muted;
     ctx.fillText("PINN", lx + 22, ly + 6);
 
     ctx.strokeStyle = COLORS.exact;
@@ -505,7 +505,7 @@
     ctx.lineTo(lx + 78, ly + 5);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#8a93a8";
+    ctx.fillStyle = tc.muted;
     ctx.fillText("exact", lx + 84, ly + 6);
     ctx.restore();
 
