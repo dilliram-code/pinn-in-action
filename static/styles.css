@@ -1,10 +1,14 @@
 /* ============================================================
-   PINN in Action — modern responsive dashboard
+   PINN in Action — modern responsive dashboard (light + dark)
    ============================================================ */
 
 :root {
   --bg: #06080f;
-  --panel: rgba(255, 255, 255, 0.035);
+  --panel-top: rgba(255, 255, 255, 0.055);
+  --panel-bottom: rgba(255, 255, 255, 0.018);
+  --panel-inner: rgba(255, 255, 255, 0.03);
+  --control-bg: rgba(255, 255, 255, 0.05);
+  --track-bg: rgba(255, 255, 255, 0.07);
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
   --text: #e8edf7;
@@ -16,11 +20,74 @@
   --amber: #fbbf24;
   --green: #34d399;
   --red: #fb7185;
+  --grad-1: #c4b5fd;
+  --grad-2: #22d3ee;
+  --grad-3: #34d399;
+
+  --grid-line: rgba(255, 255, 255, 0.028);
+  --glow-1: rgba(139, 92, 246, 0.2);
+  --glow-2: rgba(34, 211, 238, 0.14);
+  --glow-3: rgba(52, 211, 153, 0.08);
+  --orb-a: #7c5cff;
+  --orb-b: #22d3ee;
+  --orb-opacity: 0.45;
+
+  --canvas-grid: rgba(255, 255, 255, 0.06);
+  --canvas-frame: rgba(255, 255, 255, 0.14);
+  --canvas-text: #5c647a;
+  --canvas-muted: #8a93a8;
+  --legend-bg: rgba(8, 11, 20, 0.72);
+  --tooltip-bg: rgba(8, 11, 20, 0.94);
+  --tooltip-border: rgba(255, 255, 255, 0.16);
+
   --radius: 20px;
   --shadow: 0 24px 70px -28px rgba(0, 0, 0, 0.9);
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef1f8;
+  --panel-top: rgba(255, 255, 255, 0.92);
+  --panel-bottom: rgba(255, 255, 255, 0.72);
+  --panel-inner: rgba(15, 23, 42, 0.025);
+  --control-bg: rgba(15, 23, 42, 0.045);
+  --track-bg: rgba(15, 23, 42, 0.08);
+  --border: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text: #0f172a;
+  --muted: #55617a;
+  --faint: #8b93a3;
+  --accent: #7c3aed;
+  --accent-2: #0891b2;
+  --pink: #db2777;
+  --amber: #b45309;
+  --green: #047857;
+  --red: #be123c;
+  --grad-1: #7c3aed;
+  --grad-2: #0891b2;
+  --grad-3: #059669;
+
+  --grid-line: rgba(15, 23, 42, 0.04);
+  --glow-1: rgba(124, 58, 237, 0.14);
+  --glow-2: rgba(8, 145, 178, 0.1);
+  --glow-3: rgba(5, 150, 105, 0.07);
+  --orb-a: #a78bfa;
+  --orb-b: #67e8f9;
+  --orb-opacity: 0.35;
+
+  --canvas-grid: rgba(15, 23, 42, 0.08);
+  --canvas-frame: rgba(15, 23, 42, 0.18);
+  --canvas-text: #64708a;
+  --canvas-muted: #55617a;
+  --legend-bg: rgba(255, 255, 255, 0.82);
+  --tooltip-bg: rgba(255, 255, 255, 0.97);
+  --tooltip-border: rgba(15, 23, 42, 0.16);
+
+  --shadow: 0 24px 60px -30px rgba(15, 23, 42, 0.3);
+  color-scheme: light;
 }
 
 * {
@@ -42,6 +109,7 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ---------------------------------------------------------- backdrop */
@@ -51,17 +119,18 @@ body {
   z-index: -1;
   overflow: hidden;
   background:
-    radial-gradient(1200px 620px at 12% -12%, rgba(139, 92, 246, 0.2), transparent 60%),
-    radial-gradient(900px 520px at 92% -4%, rgba(34, 211, 238, 0.14), transparent 55%),
-    radial-gradient(900px 700px at 50% 120%, rgba(52, 211, 153, 0.08), transparent 60%),
+    radial-gradient(1200px 620px at 12% -12%, var(--glow-1), transparent 60%),
+    radial-gradient(900px 520px at 92% -4%, var(--glow-2), transparent 55%),
+    radial-gradient(900px 700px at 50% 120%, var(--glow-3), transparent 60%),
     var(--bg);
+  transition: background 0.3s ease;
 }
 
 .orb {
   position: absolute;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.45;
+  opacity: var(--orb-opacity);
   animation: float 20s ease-in-out infinite;
 }
 .orb-a {
@@ -69,14 +138,14 @@ body {
   height: 420px;
   left: -120px;
   top: 22%;
-  background: radial-gradient(circle, #7c5cff, transparent 70%);
+  background: radial-gradient(circle, var(--orb-a), transparent 70%);
 }
 .orb-b {
   width: 380px;
   height: 380px;
   right: -140px;
   top: 48%;
-  background: radial-gradient(circle, #22d3ee, transparent 70%);
+  background: radial-gradient(circle, var(--orb-b), transparent 70%);
   animation-delay: -9s;
 }
 @keyframes float {
@@ -88,8 +157,8 @@ body {
 .grid-lines {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 20%, transparent 75%);
@@ -122,7 +191,7 @@ body {
   height: 38px;
   border-radius: 12px;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #0a0c14;
+  color: #08090f;
   font-size: 22px;
   font-weight: 800;
   box-shadow: 0 10px 34px -10px rgba(139, 92, 246, 0.9);
@@ -145,8 +214,45 @@ body {
   border: 1px solid var(--border);
   padding: 7px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--panel-inner);
   white-space: nowrap;
+}
+
+/* theme toggle */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--control-bg);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-strong);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+.theme-toggle .icon-moon {
+  display: none;
+}
+:root[data-theme="light"] .theme-toggle .icon-sun {
+  display: none;
+}
+:root[data-theme="light"] .theme-toggle .icon-moon {
+  display: block;
 }
 
 .status {
@@ -159,7 +265,7 @@ body {
   padding: 7px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel-inner);
   color: var(--muted);
   text-transform: uppercase;
   white-space: nowrap;
@@ -203,6 +309,18 @@ body {
 }
 .status[data-state="error"] .status-dot {
   background: var(--red);
+}
+:root[data-theme="light"] .status[data-state="starting"] {
+  color: #b45309;
+}
+:root[data-theme="light"] .status[data-state="running"] {
+  color: #047857;
+}
+:root[data-theme="light"] .status[data-state="done"] {
+  color: #0e7490;
+}
+:root[data-theme="light"] .status[data-state="error"] {
+  color: #be123c;
 }
 
 @keyframes pulse {
@@ -257,7 +375,7 @@ h1 {
   font-weight: 800;
 }
 .gradient-text {
-  background: linear-gradient(120deg, #c4b5fd 0%, #22d3ee 55%, #34d399 100%);
+  background: linear-gradient(120deg, var(--grad-1) 0%, var(--grad-2) 55%, var(--grad-3) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -271,7 +389,7 @@ h1 {
 .inline-eq {
   font-family: var(--mono);
   color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--control-bg);
   border: 1px solid var(--border);
   padding: 2px 8px;
   border-radius: 8px;
@@ -305,13 +423,14 @@ h1 {
 /* ---------------------------------------------------------- panels */
 .panel {
   position: relative;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  background: linear-gradient(180deg, var(--panel-top), var(--panel-bottom));
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: clamp(16px, 2.2vw, 24px);
   box-shadow: var(--shadow);
   backdrop-filter: blur(14px);
   overflow: hidden;
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 .panel::before {
   content: "";
@@ -379,7 +498,7 @@ input[type="range"] {
   width: 100%;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(139, 92, 246, 0.9), rgba(34, 211, 238, 0.9));
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
   outline: none;
   cursor: pointer;
 }
@@ -425,7 +544,7 @@ input[type="range"]:focus-visible {
   font-size: 14px;
   cursor: pointer;
   color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--control-bg);
   transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease,
     box-shadow 0.2s ease;
   overflow: hidden;
@@ -433,6 +552,7 @@ input[type="range"]:focus-visible {
 }
 .btn:hover:not(:disabled) {
   transform: translateY(-1px);
+  border-color: var(--border-strong);
 }
 .btn:focus-visible {
   outline: 2px solid var(--accent-2);
@@ -483,7 +603,7 @@ input[type="range"]:focus-visible {
 .progress {
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--track-bg);
   overflow: hidden;
 }
 .progress-fill {
@@ -492,7 +612,7 @@ input[type="range"]:focus-visible {
   border-radius: 999px;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   transition: width 0.35s ease;
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.5);
 }
 .hint {
   font-size: 12px;
@@ -512,7 +632,7 @@ input[type="range"]:focus-visible {
   margin-top: 18px;
 }
 .metric {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--panel-inner);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 12px 14px;
@@ -559,8 +679,8 @@ input[type="range"]:focus-visible {
 .tooltip {
   position: absolute;
   pointer-events: none;
-  background: rgba(8, 11, 20, 0.94);
-  border: 1px solid var(--border-strong);
+  background: var(--tooltip-bg);
+  border: 1px solid var(--tooltip-border);
   border-radius: 10px;
   padding: 8px 10px;
   font-family: var(--mono);
@@ -569,7 +689,7 @@ input[type="range"]:focus-visible {
   transform: translate(-50%, -125%);
   white-space: nowrap;
   z-index: 5;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 .tooltip b {
   color: var(--accent-2);
@@ -635,7 +755,7 @@ input[type="range"]:focus-visible {
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--muted);
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--border);
 }
 
 /* ---------------------------------------------------------- responsive */
