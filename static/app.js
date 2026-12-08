@@ -111,6 +111,68 @@
     ];
   }
 
+  // ------------------------------------------------------------------ theme
+  const THEME_KEY = "pinn-theme";
+
+  function canvasColors() {
+    const s = getComputedStyle(document.documentElement);
+    const v = (n) => s.getPropertyValue(n).trim();
+    return {
+      grid: v("--canvas-grid"),
+      frame: v("--canvas-frame"),
+      text: v("--canvas-text"),
+      muted: v("--canvas-muted"),
+      legendBg: v("--legend-bg"),
+    };
+  }
+
+  function currentTheme() {
+    return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  }
+
+  function applyTheme(theme, persist) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (e) {
+        /* storage may be unavailable */
+      }
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", next === "light" ? "#eef1f8" : "#06080f");
+    if (typeof redrawAll === "function") redrawAll();
+  }
+
+  function initTheme() {
+    // The inline <head> script already applied the initial theme before paint.
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", currentTheme() === "light" ? "#eef1f8" : "#06080f");
+    }
+    if (els.themeToggle) {
+      els.themeToggle.addEventListener("click", () => {
+        applyTheme(currentTheme() === "light" ? "dark" : "light", true);
+      });
+    }
+    // Follow the OS only while the user has not made an explicit choice.
+    const mq = window.matchMedia
+      ? window.matchMedia("(prefers-color-scheme: light)")
+      : null;
+    if (mq && mq.addEventListener) {
+      mq.addEventListener("change", (e) => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem(THEME_KEY);
+        } catch (err) {
+          /* ignore */
+        }
+        if (!saved) applyTheme(e.matches ? "light" : "dark", false);
+      });
+    }
+  }
+
   // ------------------------------------------------------------------ canvas
   function fitCanvas(canvas) {
     const dpr = window.devicePixelRatio || 1;
